@@ -126,3 +126,17 @@ func TestClearRegistry(t *testing.T) {
 		t.Errorf("expected second total to be 0, got %d", total)
 	}
 }
+
+func TestRegistryTrimIdleActuallyDeletesMeters(t *testing.T) {
+	reg := new(MeterRegistry)
+	reg.Get("idle-meter")
+
+	future := cl.Now().Add(time.Hour)
+	trimmed := reg.TrimIdle(future)
+	if trimmed != 1 {
+		t.Fatalf("expected 1 trimmed meter, got %d", trimmed)
+	}
+	if remaining := reg.FindIdle(future); len(remaining) != 0 {
+		t.Fatalf("expected 0 remaining idle meters after TrimIdle, got %v", remaining)
+	}
+}

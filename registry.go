@@ -34,7 +34,7 @@ func (r *MeterRegistry) TrimIdle(since time.Time) (trimmed int) {
 	// keep these as interfaces to avoid allocating when calling delete.
 	var idle []interface{}
 	r.walkIdle(since, func(key interface{}) {
-		idle = append(idle, since)
+		idle = append(idle, key)
 	})
 	for _, i := range idle {
 		r.meters.Delete(i)
